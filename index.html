@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8b5324">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Warung Hitung — Premium Edition</title>
 <meta name="claude:search" content="Game 3D simulasi warung kampung untuk anak kelas 1 SD. Pemain melayani pembeli, mengambil barang di rak, lalu menjawab 96 soal uang Rupiah: mengenal mata uang, menjumlah, dan menghitung kembalian. Hasil jualan dipakai kulakan stok dan menghias warung; ada buku utang dan bayar QRIS. Tampilan 3D bergaya Warung Life Simulator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
@@ -92,6 +98,37 @@ button{cursor:pointer;touch-action:manipulation;transition:transform .12s cubic-
 }
 .pulsa-card b{font-family:Fredoka,Nunito,sans-serif;font-size:16px;color:#ffe28a}
 .pulsa-card small{display:block;font-size:12px;color:#b8ebe8}
+.event-pill{
+  background:linear-gradient(135deg,#fff3c4 0%,#ffe082 100%);
+  border:2px solid #d4961a;border-radius:14px;padding:7px 11px;
+  font-size:13px;font-weight:800;color:#5c3800;display:flex;align-items:center;gap:8px;
+}
+.swatch-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.swatch{
+  width:34px;height:34px;border-radius:50%;border:3px solid #fff;
+  box-shadow:0 0 0 2px #b89c72, 0 3px 6px rgba(0,0,0,.18);padding:0;
+}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 3px var(--wood-dark), 0 3px 8px rgba(0,0,0,.28);transform:scale(1.12)}
+.pond{
+  position:relative;height:46px;border-radius:23px;overflow:hidden;
+  background:linear-gradient(90deg,#3ca6e8,#2688c9,#3ca6e8);
+  border:3px solid #155c8a;box-shadow:inset 0 3px 8px rgba(0,0,0,.22);
+}
+.pond-zone{
+  position:absolute;top:0;bottom:0;left:36%;width:28%;
+  background:rgba(255,222,89,.55);border-left:3px dashed #fff;border-right:3px dashed #fff;
+}
+.pond-fish{
+  position:absolute;top:50%;transform:translate(-50%,-50%);font-size:26px;line-height:1;
+  transition:none;pointer-events:none;
+}
+.garden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.garden button{
+  min-height:66px;border:2.5px solid #6b9e43;border-radius:16px;font-size:28px;
+  background:linear-gradient(180deg,#a8d86e 0%,#7fb547 100%);
+  box-shadow:0 4px 0 #4d7826;
+}
+.garden button.picked{background:#d9c39e;border-color:#a88f68;box-shadow:none;opacity:.6;font-size:20px}
 
 /* ===== TOP HUD (WARUNG LIFE SIMULATOR STYLE) ===== */
 #hud{
@@ -533,6 +570,7 @@ input:focus,select:focus{border-color:var(--teal);outline:none}
   <div class="pill cuan"><span class="coin-ic">Rp</span><span id="uang">Rp0</span></div>
   <button class="hud-btn hp" id="hp-btn" aria-label="HP Warung (Kelola)" title="HP Warung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg></button>
   <button class="hud-btn lang" id="lang-btn" aria-label="Ganti Bahasa / Switch Language" title="Bahasa / Language">🇮🇩 ID</button>
+  <button class="hud-btn" id="bgm-btn" aria-label="Musik Latar / Music" aria-pressed="false" title="Musik / Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
   <button class="hud-btn" id="snd" aria-label="Suara" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/></svg></button>
   <button class="hud-btn" id="home" aria-label="Ke halaman depan" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M6 9.5V20h12V9.5"/></svg></button>
 </div>
@@ -933,6 +971,20 @@ function kresek(){
   const b=box(g,km,.28,.24,.2,0,.12,0);b.castShadow=false;
   for(const s of[-1,1]){const h=put(g,new THREE.TorusGeometry(.05,.012,6,12,Math.PI),km,s*.08,.24,0);h.castShadow=false}
   return g;
+}
+/* Kardus paket kurir grosir 3D */
+function kardusPaket(){
+  const g=new THREE.Group();
+  box(g,'#c69356',.46,.34,.36,0,.17,0).castShadow=false;
+  box(g,'#e8d2a6',.47,.05,.08,0,.34,0).castShadow=false;
+  box(g,'#d9383a',.16,.1,.01,0,.18,.182).castShadow=false;
+  return g;
+}
+function animKurir(){
+  const k=kardusPaket();k.position.set(0,2.4,.28);scene.add(k);
+  anim(.55,t=>{const e=ease(t);k.position.y=2.4-1.41*e;k.rotation.y=e*Math.PI*.15}).then(()=>{
+    wait(.65).then(()=>anim(.35,t=>k.scale.setScalar(Math.max(.01,1-t)))).then(()=>scene.remove(k));
+  });
 }
 
 /* uang 3D */
@@ -1354,11 +1406,12 @@ function person(n){const o=ORANG[n],z=ukur(o),A=z.a,f=o.p?1:0,g=new THREE.Group(
   if(!f&&A<.9||(!f&&o.baju==='kaus'))put(b,new THREE.TorusGeometry(.064,.009,8,20),new THREE.MeshLambertMaterial({color:tua(o.kain[1],.12)}),0,1.417,.002,Math.PI/2-.16).scale.set(1,.93,1);
   if(o.baju==='kemeja'){const km=new THREE.MeshLambertMaterial({color:tua(o.kain[1],.05),side:2});for(const s of[-1,1]){const S=new THREE.Shape();S.moveTo(0,0);S.lineTo(s*.075,.028);S.lineTo(s*.072,-.012);S.lineTo(s*.034,-.066);S.closePath();put(b,new THREE.ShapeGeometry(S),km,s*.004,1.425,.082,-.42,s*.28)}loft(b,[[1.425,.074,.068],[1.462,.066,.062,-.004]],km,20);box(b,km,.028,.5,.004,0,1.16,.124,-.03);for(let i=0;i<5;i++)cyl(b,'#eef2f6',.0065,.0065,.004,0,1.34-i*.09,.119+Math.sin(i*.8)*.007,Math.PI/2);const sk=box(b,bj,.075,.08,.006,-.085,1.24,.112,-.05,-.18);sk.material=km}
   if(o.baju==='gaun'){for(const s of[-1,1]){const k=sph(b,'#fffaf2',.05,s*.04,1.42,.058,.5,0,s*-.35);k.scale.set(1,.32,.62)}loft(b,[[1.035,.135,.112],[1.06,.135,.112]],new THREE.MeshLambertMaterial({color:muda(o.kain[1],.45)}),20)}
+  let apronMat=null;
   if(o.celemek){
-    const ap=new THREE.MeshLambertMaterial({color:o.celemek});
-    box(b,ap,.24,.44,.02,0,1.02,.135,-.04);
+    apronMat=new THREE.MeshLambertMaterial({color:o.celemek});
+    box(b,apronMat,.24,.44,.02,0,1.02,.135,-.04);
     box(b,'#ffd859',.13,.09,.024,0,.97,.145,-.04);
-    for(const s of[-1,1])box(b,ap,.022,.22,.02,s*.075,1.3,.11,-.32);
+    for(const s of[-1,1])box(b,apronMat,.022,.22,.02,s*.075,1.3,.11,-.32);
   }
   if(o.ransel&&!o.celemek){const r=new THREE.MeshLambertMaterial({color:o.ransel});loft(b,[[.93,.02,.01,-.17],[.95,.125,.06,-.17],[1.15,.13,.07,-.175],[1.32,.11,.055,-.165],[1.36,.02,.01,-.16]],r,20);for(const s of[-1,1])put(b,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.075,1.4,-.09],[.082,1.44,.0],[.088,1.39,.085],[.098,1.25,.118],[.112,1.08,.108],[.145,.98,.02]].map(([x,y,q])=>new THREE.Vector3(s*x,y,q))),20,.012,6),r).scale.z=1.04}
   /* tangan */
@@ -1420,7 +1473,7 @@ function person(n){const o=ORANG[n],z=ukur(o),A=z.a,f=o.p?1:0,g=new THREE.Group(
   g.traverse(q=>{q.receiveShadow=false;if(q.isMesh)q.castShadow=true});g.scale.setScalar(o.t);
   const tex={},ambil=k=>tex[k]||(tex[k]=wajah(o,z,k.split('-')[0],k.endsWith('-kedip')));let kini='';
   const ekspresi=(mood,kd)=>{const k=(mood>0?'tawa':mood<0?'sedih':'senyum')+(kd?'-kedip':'');if(k!==kini){kini=k;mk.map=ambil(k);mk.needsUpdate=true}};ekspresi(0);
-  Object.assign(g.userData,{b,H,arms,legs,name:n,walk:0,mood:0,naik:o.naik||0,ekspresi,buang(){for(const k in tex)tex[k].dispose();g.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.map&&q.material.map.dispose()}})}});return g}
+  Object.assign(g.userData,{b,H,arms,legs,apronMat,name:n,walk:0,mood:0,naik:o.naik||0,ekspresi,buang(){for(const k in tex)tex[k].dispose();g.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.map&&q.material.map.dispose()}})}});return g}
 /* ===== SOAL BARU (hari 5 dan seterusnya) =====
    Tiap soal asli punya pembuat soal sejenis dengan nama, barang, dan angka yang diacak. */
 const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pilih=a=>a[acak(0,a.length-1)],kocok=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -1493,10 +1546,10 @@ const GAMBAR={PG1:['c500','c500','c500'],PG2:['n2000','n5000'],PG21:['c1000','c1
 const LACI={IS3:['c1000'],IS4:['c500'],IS10:['n2000']};
 const KURANG={PG14:1,IS9:1};
 const Q=Object.fromEntries(SOAL.map(s=>[s.id,s])),KEY='warung-hitung-1';
-const awal=()=>({day:1,money:0,earned:0,energy:100,promo:false,up:[],log:{},today:[],queue:null,kini:0,pilih:null,stok:Object.fromEntries(RAK.map(k=>[k,4])),utang:[],misi:{b:0,l:0,st:0,c:{}}});
-let S={name:'Warung Fathir',snd:true,lang:'id',...awal()};
+const awal=()=>({day:1,money:0,earned:0,energy:100,promo:false,apron:'#16945f',sideDone:false,up:[],log:{},today:[],queue:null,kini:0,pilih:null,stok:Object.fromEntries(RAK.map(k=>[k,4])),utang:[],misi:{b:0,l:0,st:0,c:{}}});
+let S={name:'Warung Fathir',snd:true,bgm:false,lang:'id',...awal()};
 const GANTI={Ibu:'Mbah Atik',Kakak:'Om Kiki','Mas Joko':'Mamiq Alen','Bu Guru':'Mamak Tuwik'};
-const load=o=>{if(o?.name==='Warung '+'Ceria')o={...o,name:'Warung Fathir'};if(o&&typeof o==='object'&&o.log)S={...S,...o,lang:o.lang==='en'?'en':'id',earned:o.earned??(o.money||0),energy:o.energy??100,promo:!!o.promo,misi:{b:0,l:0,st:0,c:{},...(o.misi||{})},stok:{...S.stok,...o.stok},utang:(o.utang||[]).map(e=>({...e,n:GANTI[e.n]||e.n})).filter(e=>ORANG[e.n]),kini:o.kini??((o.day||1)>4?-1:(o.day||1)-1)}};
+const load=o=>{if(o?.name==='Warung '+'Ceria')o={...o,name:'Warung Fathir'};if(o&&typeof o==='object'&&o.log)S={...S,...o,lang:o.lang==='en'?'en':'id',apron:o.apron||'#16945f',sideDone:!!o.sideDone,earned:o.earned??(o.money||0),energy:o.energy??100,promo:!!o.promo,misi:{b:0,l:0,st:0,c:{},...(o.misi||{})},stok:{...S.stok,...o.stok},utang:(o.utang||[]).map(e=>({...e,n:GANTI[e.n]||e.n})).filter(e=>ORANG[e.n]),kini:o.kini??((o.day||1)>4?-1:(o.day||1)-1)}};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const panel=$('panel');
@@ -1688,6 +1741,15 @@ const sfx={
   bell:()=>{tone(988,.2,0,'sine',.14);tone(740,.35,.15,'triangle',.14)},
   meow:()=>{tone(780,.14,0,'sine',.13);tone(960,.16,.08,'sine',.11);tone(640,.22,.18,'sine',.09)}
 };
+/* Musik latar kampung santai (pentatonik ringan Web Audio, 0 KB MP3) */
+let bgmInt=null,bgmStep=0;
+const BGM_NOTES=[523,659,784,659,587,659,880,784,659,523,587,659,784,659,523,0];
+function syncBgm(){
+  clearInterval(bgmInt);bgmInt=null;
+  const b=$('bgm-btn');if(b){b.setAttribute('aria-pressed',!!S.bgm);b.style.background=S.bgm?'linear-gradient(180deg,#ffd859,#ffb71b)':''}
+  if(!S.bgm)return;
+  bgmInt=setInterval(()=>{if(!S.bgm||document.hidden)return;const f=BGM_NOTES[bgmStep++%BGM_NOTES.length];if(f)tone(f,.34,0,'sine',.035)},420);
+}
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 function read(t){
   try{
@@ -1801,6 +1863,90 @@ function konterPulsa(){
   };
 }
 
+/* Event spesial kampung per hari */
+function dayEvent(){
+  const m=S.day%3;
+  if(m===1)return{ic:'🕌',name:T('Jumat Berkah','Blessed Friday'),desc:T('Bonus berkah +Rp1.000 saat tutup warung!','+Rp1.000 blessing bonus at closing!'),bonus:1000};
+  if(m===2)return{ic:'🌙',name:T('Sore Ngabuburit','Ramadan Evening Rush'),desc:T('Warga ramai cari jajanan & minuman (+Rp500 ekstra)!','Extra busy snack & drink rush (+Rp500 bonus)!'),bonus:500};
+  return{ic:'🤝',name:T('Gotong Royong Kampung','Village Community Day'),desc:T('Warga kompak! Bonus +Rp1.500 saat tutup warung!','Community spirit! +Rp1.500 closing bonus!'),bonus:1500};
+}
+
+/* Ganti warna celemek Fathir (3D + 2D portrait live) */
+const APRONS=[['#16945f','Hijau'],['#d9383a','Merah'],['#2f6db5','Biru'],['#e58a3c','Oranye'],['#8d62a8','Ungu']];
+function applyApron(col){
+  S.apron=col||'#16945f';
+  ORANG.Fathir.celemek=S.apron;
+  delete portCache['Fathir|tawa'];delete portCache['Fathir|senyum'];delete portCache['Fathir|sedih'];
+  if(penjaga&&penjaga.userData.apronMat)penjaga.userData.apronMat.color.set(S.apron);
+  hud();
+}
+
+/* Mini-Game Kampung: 🎣 Mancing di Empang & 🌾 Panen di Sawah */
+function mancing(){
+  screenMode='mini';$('home').hidden=false;$('hp-btn').hidden=true;
+  let casts=3,total=0,pos=10,dir=1,rafId=null,active=true;
+  const draw=(msg='')=>{
+    show(`
+      <div class="hp-head"><b>🎣 ${T('Mancing di Empang','Village Pond Fishing')}</b><span>${T('Lemparan','Casts')}: ${casts}</span></div>
+      <p class="small">${T('Ketuk "Tarik Kail" saat ikan berada di zona kuning tengah!','Tap "Reel In" when the fish is inside the yellow target zone!')}</p>
+      <div class="pond"><div class="pond-zone"></div><div class="pond-fish" id="fish" style="left:${pos}%">🐟</div></div>
+      ${msg?`<div class="note good">${msg}</div>`:''}
+      <div class="stat-row">
+        <div class="stat-box"><b>${rp(total)}</b><span>${T('Hasil Ikan','Fish Earnings')}</span></div>
+        <div class="stat-box"><b>${casts}</b><span>${T('Sisa Kail','Casts Left')}</span></div>
+        <div class="stat-box"><b>${rp(S.money)}</b><span>${T('Saldo','Balance')}</span></div>
+      </div>
+      ${casts>0?`<button class="btn green" id="reel">🎣 ${T('Tarik Kail!','Reel In!')}</button>`:`<button class="btn" id="done">✓ ${T('Selesai & Kembali','Done & Return')}</button>`}
+    `);
+    if(casts>0){
+      on('reel',()=>{
+        const hit=pos>=36&&pos<=64;casts--;
+        if(hit){
+          const catchItem=pos>=44&&pos<=56?[T('Ikan Mas Besar 🐠','Big Goldfish 🐠'),3000]:[T('Ikan Gurame 🐟','Gurame Fish 🐟'),1500];
+          total+=catchItem[1];S.money+=catchItem[1];S.earned=(S.earned||0)+catchItem[1];
+          sfx.ok();floatRp(catchItem[1]);confetti();save();hud();
+          if(casts===0){S.sideDone=true;save();active=false}
+          draw(`<b>🎉 ${T('Dapat','Caught')} ${catchItem[0]}!</b> ${T('Laku dijual +','Sold for +')}${rp(catchItem[1])}.`);
+        }else{
+          sfx.no();
+          if(casts===0){S.sideDone=true;save();active=false}
+          draw(`<b>💦 ${T('Belum kena!','Missed!')}</b> ${T('Tunggu ikan masuk zona kuning ya.','Wait until the fish enters the yellow zone.')}`);
+        }
+      });
+    }else on('done',()=>{active=false;home()});
+  };
+  draw();
+  const tick=()=>{
+    if(!active||screenMode!=='mini')return;
+    pos+=dir*(lite?1.65:1.45);
+    if(pos>92){pos=92;dir=-1}if(pos<8){pos=8;dir=1}
+    const f=$('fish');if(f)f.style.left=pos+'%';
+    rafId=requestAnimationFrame(tick);
+  };
+  rafId=requestAnimationFrame(tick);
+}
+function panen(){
+  screenMode='mini';$('home').hidden=false;$('hp-btn').hidden=true;
+  const items=['🥬','🥕','🌾','🥬','🌽','🥬','🌾','🥕','🥬'];
+  const picked=Array(9).fill(false);let cnt=0;
+  const draw=()=>{
+    show(`
+      <div class="hp-head"><b>🌾 ${T('Panen di Sawah','Village Farm Harvest')}</b><span>${cnt}/6</span></div>
+      <p class="small">${T('Ketuk 6 hasil panen segar untuk tambahan stok gratis di warung!','Tap 6 fresh crops to get free stock for your warung shelf!')}</p>
+      <div class="garden">${items.map((ic,i)=>`<button data-i="${i}" class="${picked[i]?'picked':''}" ${picked[i]||cnt>=6?'disabled':''}>${picked[i]?'✓':ic}</button>`).join('')}</div>
+      ${cnt>=6?`<div class="note good"><b>🎉 ${T('Panen selesai!','Harvest complete!')}</b> ${T('Dapat +3 stok Sayur & +2 stok Tempe gratis!','Got +3 Veggies & +2 Tempeh free stock!')}</div><button class="btn green" id="done">✓ ${T('Kembali ke Warung','Back to Shop')}</button>`:''}
+    `);
+    panel.querySelectorAll('.garden button').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;if(picked[i]||cnt>=6)return;
+      picked[i]=true;cnt++;sfx.tap();
+      if(cnt===6){S.stok.sayur+=3;S.stok.tempe+=2;S.sideDone=true;save();hud();sfx.ok();confetti();toast(T('🌾 +3 Sayur & +2 Tempe masuk rak!','🌾 +3 Veggies & +2 Tempeh stocked!'))}
+      draw();
+    });
+    if(cnt>=6)on('done',home);
+  };
+  draw();
+}
+
 /* Chat warga kampung di HP Warung */
 function chatWarga(){
   const low=kritis();
@@ -1845,7 +1991,7 @@ function hud(){
 function dots(){const n=S.queue?S.queue.length:0;$('dots').hidden=!n;$('dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<S.today.length?(S.today[i]?'ok':'no'):i===S.today.length?'now':''}"></i>`).join('');$('dots').setAttribute('aria-label',`${T('Pembeli','Customer')} ${Math.min(n,S.today.length+1)} / ${n}`)}
 const berikut=()=>TEMA.findIndex(t=>t[1].some(i=>S.log[i]===undefined));
 const theme=t=>temaName(t);
-function bukaHari(){if(S.queue)return;S.kini=S.pilih??berikut();S.pilih=null;S.energy=100;S.misi={b:0,l:0,st:0,c:{}};const a=S.kini<0?antre():[...TEMA[S.kini][1]];a.splice(2,0,'PL');if(S.day>1){a.splice(4,0,'QR');a.splice(8,0,'UT')}S.queue=a;S.today=[]}
+function bukaHari(){if(S.queue)return;S.kini=S.pilih??berikut();S.pilih=null;S.energy=100;S.sideDone=false;S.misi={b:0,l:0,st:0,c:{}};const a=S.kini<0?antre():[...TEMA[S.kini][1]];a.splice(2,0,'PL');if(S.day>1){a.splice(4,0,'QR');a.splice(8,0,'UT')}S.queue=a;S.today=[]}
 function antre(){
   const salah=kocok(SOAL.map(s=>s.id).filter(i=>S.log[i]===0)).slice(0,5),lain=TEMA.map(t=>kocok(t[1].filter(i=>!salah.includes(i))));
   for(let i=0;salah.length<8;i++){const x=lain[(i+S.day)%lain.length].pop();if(x)salah.push(x)}return kocok(salah)}
@@ -1875,11 +2021,13 @@ function home(){
   const [lv,lvNama]=warungLevel();
   const selesai=Object.values(S.log).filter(Boolean).length;
   const stokRendah=kritis().length;
+  const ev=dayEvent();
   show(`
     <div class="title-banner">
       <h1>${esc(S.name.trim()||'Warung Hitung')}</h1>
       <div class="title-sub">Lv.${lv} ${lvNama} · ★ ${reputasi()}</div>
     </div>
+    <div class="event-pill"><span>${ev.ic}</span><div><b>${ev.name}</b> — ${ev.desc}</div></div>
     <div class="stat-row">
       <div class="stat-box"><b>${T('Hari','Day')} ${S.day}</b><span>${T('Jadwal','Schedule')}</span></div>
       <div class="stat-box"><b>${selesai}/${SOAL.length}</b><span>${T('Soal Tuntas','Solved')}</span></div>
@@ -1898,12 +2046,18 @@ function home(){
     <button class="btn green" id="go">🔔 ${mulai}</button>
     <div class="row">
       <button class="btn" id="toko">📱 ${T('HP Warung','Shop Phone')}${stokRendah?` (${stokRendah}!)`:''}</button>
-      <button class="btn alt" id="ulang">↺ ${T('Reset','Reset')}</button>
+      <button class="btn alt" id="mancing" ${S.sideDone?'disabled':''}>🎣 ${T('Mancing','Fish')}</button>
+      <button class="btn alt" id="panen" ${S.sideDone?'disabled':''}>🌾 ${T('Panen','Farm')}</button>
     </div>
-    <label for="nama">${T('Papan Nama Warung','Shop Signboard Name')}<input id="nama" maxlength="20" autocomplete="off" value="${esc(S.name)}"></label>
+    <div class="row">
+      <input id="nama" maxlength="20" autocomplete="off" value="${esc(S.name)}" aria-label="${T('Papan Nama Warung','Shop Signboard Name')}">
+      <button class="btn alt" id="ulang" style="flex:0 0 auto;width:auto">↺ ${T('Reset','Reset')}</button>
+    </div>
   `);
   on('lg-id',()=>setLang('id'));
   on('lg-en',()=>setLang('en'));
+  on('mancing',mancing);
+  on('panen',panen);
   $('tema').addEventListener('change',e=>{const v=+e.target.value;if(S.queue&&v===S.kini)S.pilih=null;else S.pilih=v;save();$('go').textContent='🔔 '+(S.queue&&S.pilih==null?mulai:`${T('Buka Warung — Hari','Open Shop — Day')} ${S.day}`)});
   $('nama').addEventListener('input',e=>{S.name=e.target.value;setSign(S.name.trim()||'Warung Fathir');hud();save()});
   on('go',()=>{sfx.bell();if(S.pilih!=null)S.queue=null;S.name=S.name.trim()||'Warung Fathir';bukaHari();save();day()});
@@ -2032,22 +2186,27 @@ const PET={PG1:'Dua koin Rp500 sama dengan Rp1.000. Masih ada satu koin lagi.',P
 const petunjuk=q=>PET[q.id]||'Uang yang ada dikurangi harga barangnya.';
 
 /* ----- tutup warung & HP Warung ----- */
-function endDay(){const b=S.today.filter(Boolean).length,n=S.today.length,d=S.day,t=theme(S.kini);S.day++;S.queue=null;S.today=[];S.promo=false;S.energy=100;screenMode='end';save();clearCounter();say();setView('out');setWeather('cerah',false);hour(1);$('dots').hidden=true;$('hp-btn').hidden=false;sfx.ok();confetti(innerWidth*.4,innerHeight*.3);
+function endDay(){const ev=dayEvent(),b=S.today.filter(Boolean).length,n=S.today.length,d=S.day,t=theme(S.kini);S.money+=ev.bonus;S.earned=(S.earned||0)+ev.bonus;S.day++;S.queue=null;S.today=[];S.promo=false;S.energy=100;S.sideDone=false;screenMode='end';save();hud();clearCounter();say();setView('out');setWeather('cerah',false);hour(1);$('dots').hidden=true;$('hp-btn').hidden=false;sfx.ok();floatRp(ev.bonus);confetti(innerWidth*.4,innerHeight*.3);
   show(`
     <div class="title-banner">
       <h1>${T('Hari','Day')} ${d} ${T('Selesai!','Complete!')}</h1>
-      <div class="title-sub">${T('Warung Tutup · Senja di Kampung','Shop Closed · Village Sunset')}</div>
+      <div class="title-sub">${ev.ic} ${ev.name} · +${rp(ev.bonus)}</div>
     </div>
     <div class="stat-row">
       <div class="stat-box"><b>${b}/${n}</b><span>${T('Benar Pertama','First Try')}</span></div>
       <div class="stat-box"><b>${rp(S.money)}</b><span>${T('Saldo Cuan','Balance')}</span></div>
       <div class="stat-box"><b>★ ${reputasi()}</b><span>${T('Reputasi','Rating')}</span></div>
     </div>
-    <p class="small">${t}. ${b===n?T('Luar biasa! Semua benar sekali jawab!','Awesome! Every answer correct on the first try!'):T('Yuk cek stok barang & upgrade warung sebelum buka besok.','Check your stock & upgrade your stall before opening tomorrow!')}</p>
+    <p class="small">${t}. ${b===n?T('Luar biasa! Semua benar sekali jawab!','Awesome! Every answer correct on the first try!'):T('Saat warung tutup, Fathir bisa mancing, panen sawah, atau belanja stok!','While closed, go fishing, harvest crops, or restock your warung!')}</p>
+    <div class="row">
+      <button class="btn alt" id="mancing">🎣 ${T('Mancing','Go Fishing')}</button>
+      <button class="btn alt" id="panen">🌾 ${T('Panen Sawah','Harvest Crops')}</button>
+    </div>
     <button class="btn" id="lanjut">📱 ${T('Buka HP Warung','Open Shop Phone')}</button>
     <button class="btn green" id="besok">🔔 ${T('Buka Warung — Hari','Open Shop — Day')} ${S.day}</button>
     ${prog()}
   `);
+  on('mancing',mancing);on('panen',panen);
   on('lanjut',()=>kelola('kulak'));
   on('besok',()=>{sfx.bell();bukaHari();save();day()});
 }
@@ -2062,12 +2221,14 @@ function kelola(tab='kulak'){
   const draw=()=>{hud();const y=panel.scrollTop;
     if(tab==='kulak'){const total=Object.values(pak).reduce((a,b)=>a+b,0)*HARGA_PAK,sisa=S.money-total,ur=urut;
       show(kepala()+`<p class="small">${T(`Belanja grosir: 1 pak isi ${ISI} pcs = <b>${rp(HARGA_PAK)}</b>. Tiap barang laku untung <b>${rp(UNTUNG)}</b>.`,`Wholesale: 1 pack (${ISI} pcs) = <b>${rp(HARGA_PAK)}</b>. Each sold item earns <b>${rp(UNTUNG)}</b> profit.`)}</p><button class="btn alt" id="isi">⚡ ${T('Pilih Stok Hampir Habis','Auto-Pick Low Stock')}</button><div class="stok">${ur.map(k=>`<div class="${S.stok[k]<1?'nol':''}"><b>${itemName(k)}<small>${S.stok[k]?T('Stok ','Stock ')+S.stok[k]:T('Habis!','Sold out!')}${pak[k]?' + '+pak[k]*ISI:''}</small></b><button data-k="${k}" data-d="-1" ${pak[k]?'':'disabled'}>−</button><span>${pak[k]||0}</span><button data-k="${k}" data-d="1" ${S.stok[k]+((pak[k]||0)+1)*ISI>MAKS+2?'disabled':''}>+</button></div>`).join('')}</div>
-      ${total?`<div class="bayar"><p>${T('Total belanja','Total')} <b>${rp(total)}</b> · ${T('Sisa cuan','Remaining')} <b>${rp(sisa)}</b></p><button class="btn" id="beli">🚚 ${T('Pesan & Tata di Rak','Order & Restock Shelf')}</button></div>`:''}`+kaki());
+      ${total?`<div class="bayar"><p>${T('Total belanja','Total')} <b>${rp(total)}</b> · ${T('Sisa cuan','Remaining')} <b>${rp(sisa)}</b></p><div class="row"><button class="btn" id="beli">🚚 ${T('Kurir Reguler','Regular')}</button><button class="btn green" id="beli-instan" ${sisa<500?'disabled':''}>⚡ ${T('Instan (+Rp500, +1 pcs)','Instant (+Rp500, +1)')}</button></div></div>`:''}`+kaki());
       const tambah=(k,d)=>{if(d>0&&total+HARGA_PAK>S.money){sfx.no();toast(T('Uangmu belum cukup.','Not enough money.'));return}pak[k]=(pak[k]||0)+d;if(!pak[k])delete pak[k];sfx.tap();draw()};
       panel.querySelectorAll('.stok button').forEach(b=>b.onclick=()=>tambah(b.dataset.k,+b.dataset.d));
       on('isi',()=>{const p={};let u=S.money;for(const k of kritis())if(u>=HARGA_PAK){p[k]=1;u-=HARGA_PAK}pak=p;toast(kritis().length?(Object.keys(p).length?Object.keys(p).length+T(' barang dipilih otomatis.',' items auto-selected.'):T('Uangmu belum cukup.','Not enough money.')):T('Semua stok masih aman!','All stock is well-supplied!'));sfx.tap();draw()});
-      if(total)on('beli',()=>{for(const k in pak)S.stok[k]+=pak[k]*ISI;S.money-=total;pak={};save();sfx.cash();toast(T('Kurir datang! Stok sudah ditata di rak.','Delivery arrived! Shelf restocked.'));draw();panel.scrollTop=0})}
-    else if(tab==='hias'){show(kepala()+`<div class="row"><button class="btn ${S.promo?'alt':''}" id="promo" ${S.promo?'disabled':''}>${S.promo?T('✓ Promo Aktif (+50%)','✓ Promo Active (+50%)'):T('📢 Promo Warung (Rp1.500)','📢 Shop Promo (Rp1.500)')}</button><button class="btn alt" id="teh">☕ ${T('Minum Teh','Drink Tea')}</button></div><p class="small">${T('Upgrade fasilitas warung biar makin ramai & naik level!','Upgrade your stall to attract customers & level up!')}</p><div class="shop">${Object.entries(HIAS).map(([k,[,p]])=>{const o=S.up.includes(k),c=S.money>=p;return`<button data-k="${k}" class="${o?'own':c?'':'far'}" ${o?'disabled':''}>${o?'✓ ':''}${hiasName(k)}<small>${o?T('Terpasang','Installed'):c?rp(p):rp(p)+' ('+T('kurang ','need ')+rp(p-S.money)+')'}</small></button>`}).join('')}</div>`+kaki());
+      const kirim=(instan)=>{const fee=instan?500:0;if(total+fee>S.money){sfx.no();return}for(const k in pak)S.stok[k]+=pak[k]*ISI+(instan?1:0);S.money-=total+fee;pak={};save();sfx.cash();animKurir();toast(instan?T('⚡ Kurir instan tiba! Bonus +1 stok ekstra!','⚡ Instant courier arrived! +1 bonus stock!'):T('📦 Kardus grosir tiba! Stok ditata di rak.','📦 Wholesale box arrived! Shelf restocked.'));draw();panel.scrollTop=0};
+      if(total){on('beli',()=>kirim(false));on('beli-instan',()=>kirim(true))}}
+    else if(tab==='hias'){show(kepala()+`<div class="row"><button class="btn ${S.promo?'alt':''}" id="promo" ${S.promo?'disabled':''}>${S.promo?T('✓ Promo Aktif (+50%)','✓ Promo Active (+50%)'):T('📢 Promo Warung (Rp1.500)','📢 Shop Promo (Rp1.500)')}</button><button class="btn alt" id="teh">☕ ${T('Minum Teh','Drink Tea')}</button></div><div class="quest-box"><div class="quest-row"><span>🎨 ${T('Warna Celemek Fathir','Fathir Apron Color')}</span><div class="swatch-row">${APRONS.map(([c,nm])=>`<button class="swatch" data-c="${c}" style="background:${c}" aria-label="${nm}" aria-pressed="${S.apron===c}"></button>`).join('')}</div></div></div><p class="small">${T('Upgrade fasilitas warung biar makin ramai & naik level!','Upgrade your stall to attract customers & level up!')}</p><div class="shop">${Object.entries(HIAS).map(([k,[,p]])=>{const o=S.up.includes(k),c=S.money>=p;return`<button data-k="${k}" class="${o?'own':c?'':'far'}" ${o?'disabled':''}>${o?'✓ ':''}${hiasName(k)}<small>${o?T('Terpasang','Installed'):c?rp(p):rp(p)+' ('+T('kurang ','need ')+rp(p-S.money)+')'}</small></button>`}).join('')}</div>`+kaki());
+      panel.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{applyApron(b.dataset.c);save();sfx.tap();draw()});
       on('promo',()=>{if(S.promo)return;if(S.money<1500){sfx.no();toast(T('Uangmu kurang untuk promo (Rp1.500).','Need Rp1.500 for promo.'));return}S.money-=1500;S.promo=true;save();sfx.cash();confetti();toast(T('📢 Promo aktif! Untung jualan +50% hari ini!','📢 Promo active! +50% sales profit today!'));draw()});
       on('teh',()=>{S.energy=100;save();hud();sfx.ok();toast(T('☕ Segar! Semangat Fathir penuh 100%!','☕ Refreshing! Energy back to 100%!'))});
       panel.querySelectorAll('.shop button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,p=HIAS[k][1];if(S.up.includes(k))return;if(S.money<p){sfx.no();toast(T('Uangmu kurang ','You need ')+rp(p-S.money)+T('.',' more.'));return}S.money-=p;S.up.push(k);save();sfx.cash();addHias(k,true);confetti();draw();toast(hiasName(k)+T(' sudah dipasang di warung!',' installed at your stall!'))})}
@@ -2080,11 +2241,13 @@ function kelola(tab='kulak'){
   const urut=[...RAK].sort((a,b)=>S.stok[a]-S.stok[b]);panel.scrollTop=0;draw()}
 
 on('snd',()=>{S.snd=!S.snd;if(!S.snd)hush();save();hud();sfx.tap()});
+on('bgm-btn',()=>{S.bgm=!S.bgm;save();syncBgm();sfx.tap()});
 on('home',home);
 on('hp-btn',()=>{sfx.tap();kelola(kritis().length?'kulak':'hias')});
 on('lang-btn',()=>setLang(isEn()?'id':'en'));
 
-function start(d){load(d&&d.S);size();setSign(S.name||'Warung Fathir');S.up.forEach(k=>addHias(k));home();syncPanel();Object.assign(free,panelTgt);Object.assign(cur,goal('out',0));
+function start(d){load(d&&d.S);size();applyApron(S.apron);syncBgm();setSign(S.name||'Warung Fathir');S.up.forEach(k=>addHias(k));home();syncPanel();Object.assign(free,panelTgt);Object.assign(cur,goal('out',0));
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
   document.fonts&&document.fonts.load('700 84px "Fredoka"').then(()=>setSign(S.name||'Warung Fathir')).catch(()=>{});requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>({S}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
